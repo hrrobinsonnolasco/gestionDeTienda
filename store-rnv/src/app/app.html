@@ -1,0 +1,147 @@
+@if (isLoginRoute()) {
+  <router-outlet />
+} @else {
+  <div class="min-h-screen bg-slate-100 flex">
+    <aside class="hidden md:flex w-64 bg-slate-900 text-white flex-col shrink-0">
+      <div class="px-6 py-5 border-b border-slate-700">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Store RNV</p>
+        <h1 class="text-xl font-bold mt-1 text-white">Panel</h1>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-2">
+        @if (authService.isAdmin()) {
+          <a
+            routerLink="/usuarios"
+            routerLinkActive="bg-indigo-600 text-white shadow-md"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <span aria-hidden="true">👤</span>
+            <span class="font-medium">Usuarios</span>
+          </a>
+          <a
+            routerLink="/productos"
+            routerLinkActive="bg-indigo-600 text-white shadow-md"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <span aria-hidden="true">📦</span>
+            <span class="font-medium">Gestión productos</span>
+          </a>
+          <a
+            routerLink="/pedidos"
+            routerLinkActive="bg-indigo-600 text-white shadow-md"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <span aria-hidden="true">📋</span>
+            <span class="font-medium">Todos los pedidos</span>
+          </a>
+        }
+        <a
+          routerLink="/tienda"
+          routerLinkActive="bg-indigo-600 text-white shadow-md"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+        >
+          <span aria-hidden="true">🛒</span>
+          <span class="font-medium">Tienda</span>
+        </a>
+        <a
+          routerLink="/carrito"
+          routerLinkActive="bg-indigo-600 text-white shadow-md"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+        >
+          <span aria-hidden="true">🧺</span>
+          <span class="font-medium">Mi carrito</span>
+        </a>
+        <a
+          routerLink="/mis-pedidos"
+          routerLinkActive="bg-indigo-600 text-white shadow-md"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+        >
+          <span aria-hidden="true">📦</span>
+          <span class="font-medium">Mis pedidos</span>
+        </a>
+      </nav>
+
+      <p class="px-6 py-4 text-xs text-slate-500 border-t border-slate-700">
+        API Spring Boot
+      </p>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-4">
+        <p class="text-sm text-slate-500">
+          @if (authService.isAdmin()) {
+            Administración de tienda
+          } @else {
+            Tienda en línea
+          }
+        </p>
+        <div class="flex items-center gap-3">
+          @if (session(); as s) {
+            <div class="hidden sm:block text-right">
+              <p class="text-sm font-medium text-slate-800">{{ s.email }}</p>
+              <p class="text-xs text-slate-500">{{ s.rol }}</p>
+            </div>
+            <button
+              type="button"
+              (click)="cerrarSesion()"
+              class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50"
+            >
+              Cerrar sesión
+            </button>
+          }
+        
+          <div class="flex flex-wrap gap-2 md:hidden">
+            @if (authService.isAdmin()) {
+              <a
+                routerLink="/usuarios"
+                routerLinkActive="bg-indigo-600 text-white"
+                class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+              >
+                Usuarios
+              </a>
+              <a
+                routerLink="/productos"
+                routerLinkActive="bg-indigo-600 text-white"
+                class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+              >
+                Productos
+              </a>
+            <a
+              routerLink="/pedidos"
+              routerLinkActive="bg-indigo-600 text-white"
+              class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+            >
+              Todos pedidos
+            </a>
+            }
+            <a
+              routerLink="/tienda"
+              routerLinkActive="bg-indigo-600 text-white"
+              class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+            >
+              Tienda
+            </a>
+            <a
+              routerLink="/carrito"
+              routerLinkActive="bg-indigo-600 text-white"
+              class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+            >
+              Carrito
+            </a>
+            <a
+              routerLink="/mis-pedidos"
+              routerLinkActive="bg-indigo-600 text-white"
+              class="px-3 py-1.5 text-sm rounded-md border border-slate-200 text-slate-700"
+            >
+              Mis pedidos
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 overflow-auto">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+}

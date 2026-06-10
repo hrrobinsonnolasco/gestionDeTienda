@@ -1,0 +1,113 @@
+<div class="max-w-4xl mx-auto space-y-6">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Mi carrito</h2>
+        <p class="text-slate-500 mt-1">{{ totalItems() }} artículo(s)</p>
+      </div>
+      <a
+        routerLink="/tienda"
+        class="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+      >
+        ← Seguir comprando
+      </a>
+    </header>
+  
+    @if (exito()) {
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-sm">
+        {{ exito() }}
+      </div>
+    }
+  
+    @if (error()) {
+      <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
+        {{ error() }}
+      </div>
+    }
+  
+    @if (cargando()) {
+      <p class="text-center text-slate-500 py-12">Cargando carrito...</p>
+    } @else if (items().length === 0) {
+      <div class="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm">
+        <p class="text-slate-600">Tu carrito está vacío.</p>
+        <a
+          routerLink="/tienda"
+          class="inline-block mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700"
+        >
+          Ir a la tienda
+        </a>
+      </div>
+    } @else {
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <ul class="divide-y divide-slate-100">
+          @for (linea of items(); track linea.id) {
+            <li class="p-4 flex flex-col sm:flex-row gap-4 sm:items-center">
+              @if (linea.imagenUrl) {
+                <img [src]="linea.imagenUrl" [alt]="linea.productoNombre" class="h-20 w-20 rounded-lg object-cover" />
+              } @else {
+                <div class="h-20 w-20 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400">
+                  Sin img
+                </div>
+              }
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-slate-900">{{ linea.productoNombre }}</p>
+                <p class="text-sm text-slate-500">{{ formatearPrecio(linea.precioUnitario) }} c/u</p>
+                <p class="text-xs text-slate-400">Stock: {{ linea.stockDisponible }}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  (click)="cambiarCantidad(linea, -1)"
+                  [disabled]="guardando() || linea.cantidad <= 1"
+                  class="w-8 h-8 rounded border border-slate-200 text-slate-700 disabled:opacity-50"
+                >
+                  −
+                </button>
+                <span class="w-8 text-center font-medium">{{ linea.cantidad }}</span>
+                <button
+                  type="button"
+                  (click)="cambiarCantidad(linea, 1)"
+                  [disabled]="guardando() || linea.cantidad >= linea.stockDisponible"
+                  class="w-8 h-8 rounded border border-slate-200 text-slate-700 disabled:opacity-50"
+                >
+                  +
+                </button>
+              </div>
+              <p class="font-semibold text-slate-900 w-24 text-right">
+                {{ formatearPrecio(linea.subtotal) }}
+              </p>
+              <button
+                type="button"
+                (click)="eliminar(linea)"
+                [disabled]="guardando()"
+                class="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
+              >
+                Quitar
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="px-4 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <p class="text-lg font-bold text-slate-900">Total: {{ formatearPrecio(total()) }}</p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              (click)="vaciar()"
+              [disabled]="guardando() || items().length === 0"
+              class="px-4 py-2 text-sm border border-slate-200 rounded-lg text-slate-700 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Vaciar carrito
+            </button>
+            <button
+              type="button"
+              (click)="confirmarPedido()"
+              [disabled]="guardando() || items().length === 0"
+              class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              [title]="items().length === 0 ? 'Agrega productos desde la tienda' : ''"
+            >
+              Confirmar pedido
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>

@@ -1,0 +1,89 @@
+<div class="max-w-5xl mx-auto space-y-6">
+  <header>
+    <h2 class="text-2xl font-bold text-slate-900">Pedidos</h2>
+    <p class="text-slate-500 mt-1">Todos los pedidos de la tienda</p>
+  </header>
+
+  @if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
+      {{ error() }}
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="text-center text-slate-500 py-12">Cargando pedidos...</p>
+  } @else if (pedidos().length === 0) {
+    <p class="text-center text-slate-500 py-12">No hay pedidos registrados.</p>
+  } @else {
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold text-slate-700">#</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-700">Cliente</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-700">Fecha</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-700">Estado</th>
+              <th class="text-right px-4 py-3 font-semibold text-slate-700">Total</th>
+              <th class="text-right px-4 py-3 font-semibold text-slate-700"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (p of pedidos(); track p.id) {
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-medium text-slate-900">{{ p.id }}</td>
+                <td class="px-4 py-3 text-slate-700">{{ p.usuarioEmail }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ formatearFecha(p.fechaPedido) }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="text-xs font-medium px-2.5 py-1 rounded-full"
+                    [class]="claseEstado(p.estado)"
+                  >
+                    {{ etiquetaEstado(p.estado) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right font-semibold text-slate-900">
+                  {{ formatearPrecio(p.total) }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    (click)="verDetalle(p)"
+                    class="text-indigo-600 hover:text-indigo-800 font-medium"
+                  >
+                    @if (pedidoDetalle()?.id === p.id) {
+                      Cerrar
+                    } @else {
+                      Detalle
+                    }
+                  </button>
+                </td>
+              </tr>
+              @if (pedidoDetalle()?.id === p.id) {
+                <tr>
+                  <td colspan="6" class="px-4 py-4 bg-slate-50">
+                    @if (cargandoDetalle()) {
+                      <p class="text-slate-500">Cargando...</p>
+                    } @else if (pedidoDetalle(); as det) {
+                      <p class="text-sm text-slate-600 mb-3">
+                        <span class="font-medium">Dirección:</span> {{ det.direccionEnvio }}
+                      </p>
+                      <ul class="divide-y divide-slate-200 border border-slate-200 rounded-lg bg-white">
+                        @for (linea of det.items; track linea.id) {
+                          <li class="px-4 py-2 flex justify-between gap-4">
+                            <span>{{ linea.productoNombre }} × {{ linea.cantidad }}</span>
+                            <span class="font-medium">{{ formatearPrecio(linea.subtotal) }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

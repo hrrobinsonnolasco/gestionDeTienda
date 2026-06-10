@@ -1,0 +1,91 @@
+<div class="max-w-6xl mx-auto space-y-6">
+    <header>
+      <h2 class="text-2xl font-bold text-slate-900">Tienda</h2>
+      <p class="text-slate-500 mt-1">Explora nuestros productos disponibles.</p>
+    </header>
+  
+    @if (error()) {
+      <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
+        {{ error() }}
+      </div>
+      
+    }
+    @if (exito()) {
+      <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span>{{ exito() }}</span>
+        <a routerLink="/carrito" class="font-medium text-indigo-700 hover:underline">Ver carrito →</a>
+      </div>
+    }
+  
+    @if (cargando()) {
+      <p class="text-center text-slate-500 py-12">Cargando productos...</p>
+    } @else {
+    <!-- Filtro categorías -->
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="filtrarCategoria(null)"
+        class="px-3 py-1.5 rounded-full text-sm border"
+        [class.bg-indigo-600]="categoriaSeleccionada() === null"
+        [class.text-white]="categoriaSeleccionada() === null"
+        [class.border-slate-200]="categoriaSeleccionada() !== null"
+      >
+        Todas
+      </button>
+      @for (c of categorias(); track c.id) {
+        <button
+          type="button"
+          (click)="filtrarCategoria(c.id)"
+          class="px-3 py-1.5 rounded-full text-sm border"
+          [class.bg-indigo-600]="categoriaSeleccionada() === c.id"
+          [class.text-white]="categoriaSeleccionada() === c.id"
+          [class.border-slate-200]="categoriaSeleccionada() !== c.id"
+        >
+          {{ c.nombre }}
+        </button>
+      }
+    </div>
+  
+    <!-- Grid productos -->
+    @if (productosVisibles().length === 0) {
+      <p class="text-center text-slate-500 py-12">No hay productos disponibles.</p>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (p of productosVisibles(); track p.id) {
+          <article class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            @if (p.imagenUrl) {
+              <img [src]="p.imagenUrl" [alt]="p.nombre" class="h-40 w-full object-cover" />
+            } @else {
+              <div class="h-40 bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
+                Sin imagen
+              </div>
+            }
+            <div class="p-4 flex flex-col flex-1">
+              <p class="text-xs text-indigo-600 font-medium">{{ p.categoriaNombre }}</p>
+              <h3 class="font-semibold text-slate-900 mt-1">{{ p.nombre }}</h3>
+              @if (p.descripcion) {
+                <p class="text-sm text-slate-500 mt-1 line-clamp-2">{{ p.descripcion }}</p>
+              }
+              <p class="text-lg font-bold text-slate-900 mt-2">{{ formatearPrecio(p.precio) }}</p>
+              <p class="text-xs text-slate-500">Stock: {{ p.stock }}</p>
+              <button
+                type="button"
+                (click)="agregarAlCarrito(p)"
+                [disabled]="p.stock <= 0"
+                class="mt-4 w-full py-2 rounded-lg text-sm font-medium
+                       bg-indigo-600 text-white hover:bg-indigo-700
+                       disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                @if (p.stock > 0) {
+                  Agregar al carrito
+                } @else {
+                  Sin stock
+                }
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+    }
+  </div>
